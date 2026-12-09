@@ -46,6 +46,9 @@
   .compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   .box{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
   .box video{width:100%;display:block;aspect-ratio:16/9;background:#000}
+  .audiocard{aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;color:var(--muted);background:repeating-linear-gradient(90deg,#101013 0 6px,#141417 6px 12px)}
+  .audiocard span{font-size:.9rem}
+  .audiocard audio{width:100%;max-width:300px}
   .label{display:flex;align-items:center;gap:8px;padding:12px 16px;font-weight:600;font-size:.9rem}
   .label i{width:8px;height:8px;border-radius:50%;background:var(--muted)}
   .box.after .label i{background:var(--accent)}
@@ -91,8 +94,8 @@
 <!-- ============ EDITE AQUI ============ -->
 <script>
   const CONFIG = {
-    instagram: "darwinlopes_editor",            // sem o @  (ex.: "darwin.edits")
-    antes:  "videos/antes.mp4",            // vídeo original
+    instagram: "SEU_INSTAGRAM",            // sem o @  (ex.: "darwin.edits")
+    antes:  "videos/antes.mp3",            // áudio original (só o som)
     depois: "videos/depois.mp4"            // sua reedição
   };
   // Para adicionar trabalhos, copie uma linha e preencha. Deixe a lista vazia [] para mostrar só o espaço reservado.
@@ -127,22 +130,22 @@
   <div class="wrap">
     <span class="tag">Antes e depois</span>
     <h2>Reedição de vídeo do canal Sween</h2>
-    <p class="lead">Pedi autorização ao canal e reeditei um vídeo do zero: novo ritmo, animações e texto integrado à cena. Compare os dois lado a lado.</p>
+    <p class="lead">Com autorização do canal, peguei o mesmo áudio do vídeo e fiz a minha própria edição por cima: imagens, cortes, animações e texto. Ouça o áudio bruto e veja o que eu fiz com ele.</p>
     <div class="compare">
       <div class="box before">
-        <video id="vAntes" controls playsinline preload="metadata"></video>
-        <div class="label"><i></i>Antes (original)</div>
+        <div class="audiocard">
+          <svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <span>Áudio bruto, sem edição</span>
+          <audio id="vAntes" controls preload="metadata"></audio>
+        </div>
+        <div class="label"><i></i>Antes (áudio bruto)</div>
       </div>
       <div class="box after">
         <video id="vDepois" controls playsinline preload="metadata"></video>
-        <div class="label"><i></i>Depois (minha edição)</div>
+        <div class="label"><i></i>Depois (minha edição em cima do áudio)</div>
       </div>
     </div>
-    <div class="controls">
-      <button id="btnSync">▶ Tocar os dois juntos</button>
-      <small>O áudio do "Depois" fica mais alto. Ajuste o volume se precisar.</small>
-    </div>
-    <p class="note">Vídeo original © canal Sween. Reedição feita com autorização, apenas para portfólio.</p>
+    <p class="note">Áudio © canal Sween, usado com autorização apenas para portfólio. A edição do vídeo é minha.</p>
   </div>
 </section>
 
@@ -196,19 +199,9 @@
   const vA = document.getElementById("vAntes"), vD = document.getElementById("vDepois");
   vA.src = CONFIG.antes; vD.src = CONFIG.depois;
 
-  const btn = document.getElementById("btnSync");
-  btn.addEventListener("click", () => {
-    if (vA.paused || vD.paused) {
-      vA.currentTime = 0; vD.currentTime = 0;
-      vA.muted = false; vD.muted = true;   // só um com som para não encavalar
-      vA.play(); vD.play();
-      btn.textContent = "⏸ Pausar";
-    } else {
-      vA.pause(); vD.pause();
-      btn.textContent = "▶ Tocar os dois juntos";
-    }
-  });
-  [vA, vD].forEach(v => v.addEventListener("ended", () => btn.textContent = "▶ Tocar os dois juntos"));
+  // só um toca por vez
+  vA.addEventListener("play", () => vD.pause());
+  vD.addEventListener("play", () => vA.pause());
 
   // grade de trabalhos
   const grid = document.getElementById("grid");
